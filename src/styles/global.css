@@ -1,0 +1,37 @@
+/* VOICE  calm, encouraging study partner for teens; Bangla first
+   IDEA   a well-kept exercise khata: ruled paper, ticks, amber margin notes on weak topics
+   COLOUR Bangladesh green leads, amber marks weak topics, red only for the streak flame
+   TYPE   Baloo Da 2 for headings, Hind Siliguri for text (both set Bangla and Latin)
+   LAYOUT mobile app: app bar, scrolling screen, bottom tabs; phone frame on desktop */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f7f2, #0d1612);
+  --card: light-dark(#ffffff, #15211c);
+  --ink: light-dark(#12261e, #e7efe9);
+  --muted: light-dark(#55665e, #9fb2a8);
+  --line: light-dark(#dfe7e1, #24352d);
+  --green: light-dark(#0b6e4f, #3ccf91);
+  --green-soft: light-dark(#e2f2ea, #173a2c);
+  --on-green: light-dark(#ffffff, #06231a);
+  --amber: light-dark(#a86a00, #f5c04a);
+  --amber-soft: light-dark(#fff3d6, #3a2e12);
+  --red: light-dark(#d6383e, #ff6b6f);
+  --radius: 20px;
+  --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(11 60 40 / .18);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+*, *::before, *::after { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 'Hind Siliguri', system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, strong { font-family: 'Baloo Da 2', 'Hind Siliguri', sans-serif; line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(26px, 8cqi, 32px); margin: 0 }
+h2 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 8px }
+p { margin: 0 }
+a { color: inherit }
+ul, ol { list-style: none; margin: 0; padding: 0 }
+button, input { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 8px }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.muted { color: var(--muted); font-size: 14px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
