@@ -1,37 +1,56 @@
-/* VOICE  calm, encouraging study partner for teens; Bangla first
-   IDEA   a well-kept exercise khata: ruled paper, ticks, amber margin notes on weak topics
-   COLOUR Bangladesh green leads, amber marks weak topics, red only for the streak flame
-   TYPE   Baloo Da 2 for headings, Hind Siliguri for text (both set Bangla and Latin)
-   LAYOUT mobile app: app bar, scrolling screen, bottom tabs; phone frame on desktop */
+/* VOICE  calm, encouraging study partner; Bangla first
+   IDEA   cream paper, deep teal ink, one olive-gold accent: a trusted ledger of what you learned
+   COLOUR teal-green for progress and links, gold for headline accents, amber only for weak topics, red only for the streak
+   TYPE   Inter Tight for headings, Inter for text, Hind Siliguri for Bangla (the browser picks per character)
+   MOTION none on load; hover and press change colour only, so the app feels steady on slow phones
+   Look from the free MIT template "Treasury Management Fintech Landing Page" by kedhareswer on 21st.dev:
+   https://21st.dev/@kedhareswer/templates/treasury-management-fintech-landing-page (rebuilt by hand, no code copied). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f7f2, #0d1612);
-  --card: light-dark(#ffffff, #15211c);
-  --ink: light-dark(#12261e, #e7efe9);
-  --muted: light-dark(#55665e, #9fb2a8);
-  --line: light-dark(#dfe7e1, #24352d);
-  --green: light-dark(#0b6e4f, #3ccf91);
-  --green-soft: light-dark(#e2f2ea, #173a2c);
-  --on-green: light-dark(#ffffff, #06231a);
-  --amber: light-dark(#a86a00, #f5c04a);
-  --amber-soft: light-dark(#fff3d6, #3a2e12);
-  --red: light-dark(#d6383e, #ff6b6f);
-  --radius: 20px;
-  --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -12px rgb(11 60 40 / .18);
-  --ease: cubic-bezier(.2, .8, .2, 1);
+  --bg: light-dark(#f5f3ec, #0b1a1c);
+  --paper: light-dark(#edebe2, #0e2023);
+  --card: light-dark(#ffffff, #112629);
+  --side: light-dark(#0c2f35, #071416);
+  --side-ink: #e9efe9;
+  --side-muted: #a3bab5;
+  --ink: light-dark(#10292d, #e9efe9);
+  --muted: light-dark(#53666a, #9fb2ae);
+  --line: light-dark(#e2dfd4, #1f3639);
+  --line-strong: light-dark(#ccc8b9, #2c474b);
+  --green: light-dark(#0b6a55, #52d1a9);
+  --green-soft: light-dark(#e3efe8, #12322c);
+  --on-green: light-dark(#ffffff, #06201a);
+  --btn: light-dark(#0f3238, #e7e1c6);
+  --on-btn: light-dark(#ffffff, #0f3238);
+  --gold: light-dark(#7a661c, #d9c26c);
+  --gold-soft: light-dark(#f1ebd2, #2b2812);
+  --amber: light-dark(#9a5a00, #f1bd4f);
+  --amber-soft: light-dark(#f8ecd3, #362a12);
+  --red: light-dark(#c03a34, #ff7a70);
+  --blue: light-dark(#2f63c9, #79a6ff);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px light-dark(rgb(16 41 45 / .05), rgb(0 0 0 / .4));
+  --shadow-lift: 0 1px 2px rgb(16 41 45 / .05), 0 8px 24px -12px light-dark(rgb(16 41 45 / .18), rgb(0 0 0 / .6));
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --font: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+  --font-head: 'Inter Tight', 'Hind Siliguri', system-ui, sans-serif;
 }
 :root[data-theme=light] { color-scheme: light }
 :root[data-theme=dark] { color-scheme: dark }
 *, *::before, *::after { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 'Hind Siliguri', system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased }
-h1, h2, strong { font-family: 'Baloo Da 2', 'Hind Siliguri', sans-serif; line-height: 1.1; text-wrap: balance }
-h1 { font-size: clamp(26px, 8cqi, 32px); margin: 0 }
-h2 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 8px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss03' }
+h1, h2, h3, strong { font-family: var(--font-head); line-height: 1.15; text-wrap: balance }
+h1 { font-size: clamp(28px, 6cqi, 46px); font-weight: 500; letter-spacing: -.035em; margin: 0 }
+h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; margin: 0; display: flex; align-items: center; gap: 8px }
+h3 { font-size: 15px; font-weight: 600 }
+strong { font-weight: 600 }
 p { margin: 0 }
 a { color: inherit }
 ul, ol { list-style: none; margin: 0; padding: 0 }
-button, input { font: inherit; color: inherit }
-:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 8px }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 10px }
+::selection { background: var(--gold-soft) }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .muted { color: var(--muted); font-size: 14px }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }

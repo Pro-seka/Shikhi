@@ -1,0 +1,10 @@
+.vercel
+.env*
+node_modules
+dist
+# Local database (holds test accounts) and the test-account list: never public
+server/data
+server/test-accounts.example.json
+# Local-only folders: handwriting test scans and screenshots
+reader-test
+preview

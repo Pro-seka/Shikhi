@@ -1,9 +1,11 @@
+import useMe from '../hooks/useMe.js'
 import { Check, Lock, ShieldCheck } from 'lucide-react'
 import PageHead from '../components/PageHead.jsx'
 import Img from '../components/Img.jsx'
 import { photos, plans, student } from '../utils/data.js'
 
 export default function Parent() {
+  const me = useMe()
   return (
     <>
       <PageHead kicker="Family plan · every Friday on WhatsApp" title="What a parent sees each week">
@@ -14,7 +16,7 @@ export default function Parent() {
           <div className="wa-top"><div className="avatar">S</div><div><b>Shikhi</b><small>Weekly report</small></div></div>
           <div className="wa-body">
             <div className="wa-msg">
-              <p>আসসালামু আলাইকুম! এই সপ্তাহে <b>{student.name}</b>-এর অগ্রগতি:</p>
+              <p>আসসালামু আলাইকুম! এই সপ্তাহে <b>{me.name}</b>-এর অগ্রগতি:</p>
               <ul>
                 <li>📚 ৬ দিন পড়েছে · মোট ১৬২ মিনিট</li>
                 <li>✅ ৭টি দুর্বল টপিক আয়ত্তে এসেছে</li>

@@ -6,16 +6,27 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node src/utils/grade.test.js && node src/utils/hunter.test.js && node src/utils/uni.test.js && node src/utils/scan.test.js && node src/utils/bank.test.js && node src/utils/sync.test.js && node src/utils/lang.test.js && node src/utils/cv.test.js && node src/utils/skills.test.js && node src/utils/ask.test.js && node src/utils/phone.test.js && node server/openapi.test.mjs && node server/app.test.mjs && node server/durable.test.mjs",
+    "test:meaning": "node src/utils/meaning.check.mjs",
+    "test:readers": "node reader-test/run.mjs",
+    "server": "node server/main.mjs"
   },
   "dependencies": {
-    "framer-motion": "^11.11.17",
+    "@huggingface/transformers": "^4.3.2",
     "lucide-react": "^0.460.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "swagger-ui-dist": "^5.36.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

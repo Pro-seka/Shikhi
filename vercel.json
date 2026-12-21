@@ -1,0 +1,10 @@
+{
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],
+  "functions": {
+    "api/index.mjs": {
+      "excludeFiles": "node_modules/{@huggingface,onnxruntime-node,onnxruntime-web,onnxruntime-common,tesseract.js,tesseract.js-core,pdfjs-dist,sharp}/**"
+    }
+  }
+}

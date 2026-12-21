@@ -1,0 +1,732 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Shikhi Path API",
+  "version": "0.9.0",
+  "description": "The prototype server (Node + SQLite). Sign in with a phone + 6-digit PIN or a sample person; the session is an HttpOnly cookie `sid`, so **Try it out** works from this page after you sign in. Payments, SMS and ID checks are test mode. POST bodies must be JSON (other content types get 415)."
+ },
+ "servers": [
+  {
+   "url": "/api"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Accounts"
+  },
+  {
+   "name": "Data"
+  },
+  {
+   "name": "Actions",
+   "description": "Every change goes through POST /act with a `type`. The server checks who may do what and returns the new state."
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "cookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "sid"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    }
+   },
+   "Action": {
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "meaning",
+       "save",
+       "add",
+       "drop",
+       "kv",
+       "room",
+       "start",
+       "answers",
+       "scan",
+       "scanFor",
+       "review",
+       "remarkSeen",
+       "submit",
+       "remark",
+       "remarkDone",
+       "pay",
+       "requestVerify",
+       "verify",
+       "parentOk"
+      ]
+     }
+    },
+    "additionalProperties": true,
+    "description": "- `meaning`: Meaning check for the practice CQ (server runs the AI model).\n- `save`: Create or update a doc you may edit (course, brief, work...).\n- `add`: Add an id to a list, e.g. join a course.\n- `drop`: Demo only: remove your own exam attempt to sit it again.\n- `kv`: Save a small per-user value (XP, saved questions, CV).\n- `room`: Teacher opens or closes an exam room at a centre.\n- `start`: Student starts an exam with the room start code; the server keeps the clock.\n- `answers`: Save MCQ and short answers during the exam.\n- `scan`: Upload scanned CQ sheet pages (images as data URLs) before the deadline.\n- `scanFor`: Centre teacher uploads sheets for a student by Shikhi ID.\n- `review`: Rate a course (only after sitting its exam).\n- `remarkSeen`: Mark a re-mark result as seen.\n- `submit`: Hand in the exam.\n- `remark`: Ask for a free blind re-mark within 7 days.\n- `remarkDone`: Second teacher saves re-mark marks.\n- `pay`: Test-mode payment: pack (Tk 50 exam pack), course, sponsor (launch fee + deposit), hire, refund, payout, work.\n- `requestVerify`: Ask Shikhi to verify you (teacher licence, company trade licence).\n- `verify`: Shikhi staff approve or reject a verification.\n- `parentOk`: Parent consent with the SMS code (under 18)."
+   }
+  }
+ },
+ "security": [
+  {
+   "cookie": []
+  }
+ ],
+ "paths": {
+  "/register": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Create an account",
+    "description": "Under 18: school students only, with a parent phone. Phone must be new.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "fullName",
+         "phone",
+         "pin",
+         "born",
+         "role",
+         "consent"
+        ],
+        "properties": {
+         "fullName": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string",
+          "pattern": "^01\\d{9}$"
+         },
+         "pin": {
+          "type": "string",
+          "pattern": "^\\d{6}$"
+         },
+         "born": {
+          "type": "integer"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "school",
+           "student",
+           "skills",
+           "faculty",
+           "industry",
+           "employer"
+          ]
+         },
+         "gender": {
+          "type": "string"
+         },
+         "parentPhone": {
+          "type": "string"
+         },
+         "consent": {
+          "type": "boolean"
+         }
+        }
+       },
+       "example": {
+        "fullName": "Test Student",
+        "phone": "01700000000",
+        "pin": "000000",
+        "born": 2008,
+        "role": "school",
+        "parentPhone": "01800000000",
+        "consent": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/login": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Sign in with phone + PIN",
+    "description": "5 wrong PINs lock the phone for 15 minutes (429).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "phone",
+         "pin"
+        ],
+        "properties": {
+         "phone": {
+          "type": "string"
+         },
+         "pin": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "phone": "01700000000",
+        "pin": "000000"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/demo-login": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Sign in as a sample person",
+    "description": "Demo only. Ids: nusrat, arif, tania, farhana, kamal, imran, sadia, rina, rahima, bakery, ops.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "id": "nusrat"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/logout": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Sign out",
+    "description": "",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       },
+       "example": {}
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/state": {
+   "get": {
+    "tags": [
+     "Data"
+    ],
+    "summary": "Everything the signed-in person may see",
+    "description": "Signed out: `me` is null and `demo` lists sample people. Answer keys stay hidden until the student has sat the exam.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "me": {
+           "type": "object",
+           "nullable": true
+          },
+          "uni": {
+           "type": "object"
+          },
+          "payments": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "kv": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scan/{course}": {
+   "get": {
+    "tags": [
+     "Data"
+    ],
+    "summary": "Scanned sheet pages for a course",
+    "parameters": [
+     {
+      "name": "course",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "c-force"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "pages": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/act": {
+   "post": {
+    "tags": [
+     "Actions"
+    ],
+    "summary": "Do something (one action per call)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Action"
+       },
+       "examples": {
+        "meaning": {
+         "summary": "Meaning check for the practice CQ (server runs the AI model)",
+         "value": {
+          "type": "meaning",
+          "answers": [
+           "...",
+           "...",
+           "...",
+           "..."
+          ]
+         }
+        },
+        "save": {
+         "summary": "Create or update a doc you may edit (course, brief, work...)",
+         "value": {
+          "type": "save",
+          "kind": "courses",
+          "item": {
+           "id": "c-x"
+          }
+         }
+        },
+        "add": {
+         "summary": "Add an id to a list, e.g. join a course.",
+         "value": {
+          "type": "add",
+          "kind": "enrolled",
+          "id": "nusrat:c-force"
+         }
+        },
+        "drop": {
+         "summary": "Demo only: remove your own exam attempt to sit it again.",
+         "value": {
+          "type": "drop",
+          "kind": "attempts",
+          "id": "nusrat:c-force"
+         }
+        },
+        "kv": {
+         "summary": "Save a small per-user value (XP, saved questions, CV).",
+         "value": {
+          "type": "kv",
+          "key": "shikhi.xp",
+          "value": 70
+         }
+        },
+        "room": {
+         "summary": "Teacher opens or closes an exam room at a centre.",
+         "value": {
+          "type": "room",
+          "course": "c-force",
+          "centre": "ctr-mirpur"
+         }
+        },
+        "start": {
+         "summary": "Student starts an exam with the room start code; the server ",
+         "value": {
+          "type": "start",
+          "course": "c-force",
+          "code": "123456"
+         }
+        },
+        "answers": {
+         "summary": "Save MCQ and short answers during the exam.",
+         "value": {
+          "type": "answers",
+          "course": "c-force",
+          "mcq": [
+           0,
+           1
+          ],
+          "short": [
+           "..."
+          ]
+         }
+        },
+        "scan": {
+         "summary": "Upload scanned CQ sheet pages (images as data URLs) before t",
+         "value": {
+          "type": "scan",
+          "course": "c-force",
+          "pages": [
+           "data:image/jpeg;base64,..."
+          ],
+          "name": "sheet.pdf"
+         }
+        },
+        "scanFor": {
+         "summary": "Centre teacher uploads sheets for a student by Shikhi ID.",
+         "value": {
+          "type": "scanFor",
+          "course": "c-force",
+          "sid": "SP-2026-1001",
+          "pages": [
+           "data:image/jpeg;base64,..."
+          ]
+         }
+        },
+        "review": {
+         "summary": "Rate a course (only after sitting its exam).",
+         "value": {
+          "type": "review",
+          "course": "c-force",
+          "stars": 5,
+          "text": "Clear"
+         }
+        },
+        "remarkSeen": {
+         "summary": "Mark a re-mark result as seen.",
+         "value": {
+          "type": "remarkSeen",
+          "id": "r-1"
+         }
+        },
+        "submit": {
+         "summary": "Hand in the exam.",
+         "value": {
+          "type": "submit",
+          "course": "c-force"
+         }
+        },
+        "remark": {
+         "summary": "Ask for a free blind re-mark within 7 days.",
+         "value": {
+          "type": "remark",
+          "course": "c-force"
+         }
+        },
+        "remarkDone": {
+         "summary": "Second teacher saves re-mark marks.",
+         "value": {
+          "type": "remarkDone",
+          "id": "r-1",
+          "marks": [
+           3,
+           2,
+           2,
+           1
+          ]
+         }
+        },
+        "pay": {
+         "summary": "Test-mode payment: pack (Tk 50 exam pack), course, sponsor (",
+         "value": {
+          "type": "pay",
+          "what": "pack",
+          "ref": "c-force"
+         }
+        },
+        "requestVerify": {
+         "summary": "Ask Shikhi to verify you (teacher licence, company trade li",
+         "value": {
+          "type": "requestVerify",
+          "licence": "TRAD/DNCC/123"
+         }
+        },
+        "verify": {
+         "summary": "Shikhi staff approve or reject a verification.",
+         "value": {
+          "type": "verify",
+          "kind": "teachers",
+          "id": "kamal",
+          "ok": true
+         }
+        },
+        "parentOk": {
+         "summary": "Parent consent with the SMS code (under 18).",
+         "value": {
+          "type": "parentOk",
+          "code": "123456"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK, with the new `state`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "state": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

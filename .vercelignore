@@ -1,0 +1,8 @@
+# Never upload the local database (it holds test accounts) or local-only folders
+server/data
+server/test-accounts.example.json
+reader-test
+preview
+dist
+node_modules
+.env.local

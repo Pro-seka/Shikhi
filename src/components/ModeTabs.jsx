@@ -1,8 +1,6 @@
-export default function ModeTabs({ current }) {
-  return (
-    <nav className="modes" aria-label="Practice type">
-      <a href="#check" aria-current={current === 'check' ? 'page' : undefined}>MCQ quick check</a>
-      <a href="#cq" aria-current={current === 'cq' ? 'page' : undefined}>CQ checker</a>
-    </nav>
-  )
+import { ArrowLeft } from 'lucide-react'
+
+// Practice pages lead back to the Practice hub.
+export default function ModeTabs() {
+  return <a className="link back" href="#check"><ArrowLeft size={18} aria-hidden="true" /> All practice</a>
 }
