@@ -2,6 +2,8 @@
 
 A daily study partner for Class 9–12 students in Bangladesh. Mobile-first static prototype with sample data; no backend. On phones it fills the screen; on desktop it shows inside a phone frame.
 
+Live Link: https://shikhi-eight.vercel.app/
+
 ## Run
 
 ```bash
