@@ -1,7 +1,7 @@
 {
  "openapi": "3.0.3",
  "info": {
-  "title": "Shikhi Path API",
+  "title": "Shikhi API",
   "version": "0.9.0",
   "description": "The prototype server (Node + SQLite). Sign in with a phone + 6-digit PIN or a sample person; the session is an HttpOnly cookie `sid`, so **Try it out** works from this page after you sign in. Payments, SMS and ID checks are test mode. POST bodies must be JSON (other content types get 415)."
  },
